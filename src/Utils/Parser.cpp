@@ -5,9 +5,6 @@
 #include <unordered_map>
 #include <vector>
 namespace BOOKSTORE {
-void ErrorMessage() {
-  std::cout << "Invalid\n";
-}
 
 bool is_UID_or_PWD(const std::string &s, ParsedLine &p) {
   if (s.empty()) return false;

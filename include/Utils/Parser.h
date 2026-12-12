@@ -5,10 +5,9 @@
 #include <unordered_map>
 #include <vector>
 
+#include "../Utils/Common.h"
 #include "../Utils/Tokens.h"
 namespace BOOKSTORE {
-
-void ErrorMessage();
 
 struct ParsedLine {
   TokenType type = TokenType::NONE;
