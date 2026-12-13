@@ -43,7 +43,7 @@ void LoginStack::logout() {
   login_number--;
   stack.pop_back();
 }
-login LoginStack::cur() {
+login& LoginStack::cur() {
   assert(login_number > 0);
   return stack[stack.size() - 1];
 }

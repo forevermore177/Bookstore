@@ -36,7 +36,7 @@ public:
   LoginStack();
   int login_number_is();
   void logout();
-  login cur();
+  login& cur();
   void push_back(const login&);
   void pop_back();
   status cur_priviledge();
