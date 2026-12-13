@@ -55,4 +55,22 @@ void float_print(const long long& p) {
     std::cout << p % 100;
   }
 }
+
+void float_to_ll(const std::string& s, long long& num) {
+  num = 0;
+  int i = 0;
+  for (; i != s.size(); i++) {
+    if (s[i] == '.') break;
+    num = num * 10LL + s[i] - '0';
+  }
+  i++;
+  for (int j = 0; j < 2; j++, i++) {
+    if (i >= s.size()) {
+      num *= 10;
+    }
+    else {
+      num = num * 10LL + s[i] - '0';
+    }
+  }
+}
 }  // namespace BOOKSTORE
