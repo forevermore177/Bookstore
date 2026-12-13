@@ -3,6 +3,7 @@
 #include <cassert>
 
 #include "../../include/Dao/FileManager.h"
+#include "../../include/Utils/Common.h"
 namespace USER {
 bool UserManager::empty() {
   return stack_.login_number_is() == 0;
@@ -69,5 +70,14 @@ bool UserManager::delete_(const char uid[]) {
   if (stack_.is_login(uid)) return false;
   delete_user(uid);
   return true;
+}
+void UserManager::select_book(const char isbn[]) {
+  BOOKSTORE::char_copy(21, stack_.cur().ISBN, isbn);
+}
+bool UserManager::selected() {
+  return stack_.cur().ISBN[0] != '\0';
+}
+BOOK::book UserManager::select_what() {
+  return BOOK::find_book(stack_.cur().ISBN);
 }
 }  // namespace USER

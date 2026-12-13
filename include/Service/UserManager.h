@@ -1,6 +1,7 @@
 #pragma once
 #include <iostream>
 
+#include "../Model/Book.h"
 #include "../Model/User.h"
 
 namespace USER {
@@ -17,5 +18,8 @@ public:
   bool changepwd_(const char[], const char npwd[], bool, const char cpwd[] = {});
   bool adduser_(const char[], const char[], status, const char[]);
   bool delete_(const char[]);
+  void select_book(const char[]);
+  bool selected();
+  BOOK::book select_what();
 };
 }  // namespace USER
