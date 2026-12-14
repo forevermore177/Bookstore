@@ -6,7 +6,7 @@
 #include <vector>
 namespace BOOKSTORE {
 
-bool is_UID_or_PWD(const std::string &s, ParsedLine &p) {
+bool is_UID_or_PWD(const std::string& s, ParsedLine& p) {
   if (s.empty()) return false;
   if (s.size() > 30) return false;
   for (int i = 0; i < s.size(); i++) {
@@ -19,7 +19,7 @@ bool is_UID_or_PWD(const std::string &s, ParsedLine &p) {
   p.args.push_back(s);
   return true;
 }
-bool is_Uname(const std::string &s, ParsedLine &p) {
+bool is_Uname(const std::string& s, ParsedLine& p) {
   if (s.empty()) return false;
   if (s.size() > 30) return false;
   for (int i = 0; i < s.size(); i++) {
@@ -31,7 +31,7 @@ bool is_Uname(const std::string &s, ParsedLine &p) {
   p.args.push_back(s);
   return true;
 }
-bool is_ISBN_tmp(const std::string &s) {
+bool is_ISBN_tmp(const std::string& s) {
   if (s.empty()) return false;
   if (s.size() > 20) return false;
   for (int i = 0; i < s.size(); i++) {
@@ -42,19 +42,19 @@ bool is_ISBN_tmp(const std::string &s) {
   }
   return true;
 }
-bool is_ISBN(const std::string &s, ParsedLine &p) {
+bool is_ISBN(const std::string& s, ParsedLine& p) {
   if (s.empty()) return false;
   if (!is_ISBN_tmp(s)) return false;
   p.args.push_back(s);
   return true;
 }
-bool has(const std::vector<std::string> &v, const std::string &s) {
+bool has(const std::vector<std::string>& v, const std::string& s) {
   for (auto x : v) {
     if (x == s) return true;
   }
   return false;
 }
-bool is_valid_keyword(const std::string &s, bool mode, ParsedLine &p) {
+bool is_valid_keyword(const std::string& s, bool mode, ParsedLine& p) {
   if (s.empty()) return false;
   if (mode) {
     if (s.size() > 60) return false;
@@ -82,7 +82,7 @@ bool is_valid_keyword(const std::string &s, bool mode, ParsedLine &p) {
         // empty
         if (curs == "") return false;
         for (int i = 0; i < curs.size(); i++) {
-          if (curs[i] >= 0x20 && curs[i] <= 0x7E && s[i] != 0x22) {
+          if (curs[i] >= 0x20 && curs[i] <= 0x7E && curs[i] != 0x22) {
             continue;
           }
           return false;
@@ -104,7 +104,7 @@ bool is_valid_keyword(const std::string &s, bool mode, ParsedLine &p) {
     return true;
   }
 }
-bool is_book_search(const std::string &s, ParsedLine &p) {
+bool is_book_search(const std::string& s, ParsedLine& p) {
   if (s.empty()) return false;
   if (s.size() > 60) return false;
   for (int i = 0; i < s.size(); i++) {
@@ -115,7 +115,7 @@ bool is_book_search(const std::string &s, ParsedLine &p) {
   }
   return true;
 }
-bool is_book_show_arg(const std::string &s, ParsedLine &p) {
+bool is_book_show_arg(const std::string& s, ParsedLine& p) {
   if (s.empty()) return false;
   if (s[0] != '-') return false;
   size_t st = s.find('=');
@@ -166,7 +166,7 @@ bool is_book_show_arg(const std::string &s, ParsedLine &p) {
   }
 }
 
-bool is_number(const std::string &s, ParsedLine &p) {
+bool is_number(const std::string& s, ParsedLine& p) {
   if (s.empty()) return false;
   if (s.size() > 10) return false;
   long long v = 0;
@@ -178,7 +178,7 @@ bool is_number(const std::string &s, ParsedLine &p) {
   p.args.push_back(s);
   return true;
 }
-bool is_price_tmp(const std::string &s, ParsedLine &p) {
+bool is_price_tmp(const std::string& s, ParsedLine& p) {
   if (s.empty()) return false;
   if (s.size() > 13) return false;
   bool flag = false;
@@ -198,13 +198,13 @@ bool is_price_tmp(const std::string &s, ParsedLine &p) {
   }
   return true;
 }
-bool is_price(const std::string &s, ParsedLine &p) {
+bool is_price(const std::string& s, ParsedLine& p) {
   if (s.empty()) return false;
   if (!is_price_tmp(s, p)) return false;
   p.args.push_back(s);
   return true;
 }
-bool is_book_modify_arg(const std::string &s, ParsedLine &p) {
+bool is_book_modify_arg(const std::string& s, ParsedLine& p) {
   if (s.empty()) return false;
   if (s[0] != '-') return false;
   size_t st = s.find('=');
@@ -269,7 +269,7 @@ bool is_book_modify_arg(const std::string &s, ParsedLine &p) {
   }
 }
 
-bool is_privilege(const std::string &s, ParsedLine &p) {
+bool is_privilege(const std::string& s, ParsedLine& p) {
   if (s.empty()) return false;
   if (s == "0" || s == "1" || s == "3" || s == "7") {
     p.args.push_back(s);
@@ -296,7 +296,7 @@ std::unordered_map<TokenType, Rules> rule = {
     {REPORT_FINANCE, {2, 2}},
     {REPORT_EMPLOYEE, {2, 2}}};
 
-ParsedLine Parse(TokenStream &ts) {
+ParsedLine Parse(TokenStream& ts) {
   ParsedLine ans;
   ans.optional_arg.resize(5, "");
   if (ts.first_token == EMPTY) {
