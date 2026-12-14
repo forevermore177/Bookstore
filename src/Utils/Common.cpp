@@ -73,4 +73,25 @@ void float_to_ll(const std::string& s, long long& num) {
     }
   }
 }
+std::string ctos(const char ch[]) {
+  std::string ans;
+  char_tos(ans, ch);
+  return ans;
+}
+
+std::vector<std::string> keyword_nizer(const std::string& keywords) {
+  std::vector<std::string> keys;
+  std::string tmp;
+  for (char c : keywords) {
+    if (c == '|') {
+      keys.push_back(tmp);
+      tmp = "";
+    }
+    else {
+      tmp += c;
+    }
+  }
+  if (!tmp.empty()) keys.push_back(tmp);
+  return keys;
+}
 }  // namespace BOOKSTORE
