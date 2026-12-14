@@ -321,8 +321,9 @@ public:
   }
   void print_all() {
     int cnt = read_cnt();
-    for (long p = sizeof(int); p < sizeof(int) + (long)cnt * sizeof(idx_loc<maxlen>);
-         p += sizeof(idx_loc<maxlen>)) {
+    for (long p = (long)sizeof(int);
+         p < (long)sizeof(int) + (long)cnt * (long)sizeof(idx_loc<maxlen>);
+         p += (long)sizeof(idx_loc<maxlen>)) {
       idx_loc<maxlen> cur_i;
       idx_file.read(cur_i, p);
       block<T> cur_b;
