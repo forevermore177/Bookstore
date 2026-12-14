@@ -17,7 +17,13 @@ public:
   bool check_enter(const char[]);
   void change_password(const char[]);
   status priviledgeis();
+  friend bool operator>(const user&, const user&);
+  friend bool operator==(const user&, const user&);
+  friend std::string get_idx(const user&);
 };
+bool operator>(const user&, const user&);
+bool operator==(const user&, const user&);
+std::string get_idx(const user&);
 
 class login {
 public:

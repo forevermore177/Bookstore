@@ -8,7 +8,7 @@ user::user() {
   BOOKSTORE::char_init(31, UserID);
   BOOKSTORE::char_init(31, Password);
   BOOKSTORE::char_init(31, Username);
-  Priviledge = visitor;
+  Priviledge = nonentity;
 }
 user::user(const char id[], const char pwd[], const char name[], status p) : Priviledge(p) {
   BOOKSTORE::char_copy(31, UserID, id);
@@ -66,5 +66,20 @@ bool LoginStack::is_login(const char uid[]) {
     }
   }
   return false;
+}
+bool operator>(const user& a, const user& b) {
+  std::string sa, sb;
+  BOOKSTORE::char_tos(sa, a.UserID);
+  BOOKSTORE::char_tos(sb, b.UserID);
+  return sa > sb;
+}
+bool operator==(const user& a, const user& b) {
+  std::string sa, sb;
+  BOOKSTORE::char_tos(sa, a.UserID);
+  BOOKSTORE::char_tos(sb, b.UserID);
+  return sa == sb;
+}
+std::string get_idx(const user& u) {
+  return BOOKSTORE::ctos(u.UserID);
 }
 }  // namespace USER
