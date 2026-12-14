@@ -80,4 +80,7 @@ bool UserManager::selected() {
 BOOK::book UserManager::select_what() {
   return BOOK::find_book(stack_.cur().ISBN);
 }
+void UserManager::update(const char oldisbn[], const char newisbn[]) {
+  stack_.update(oldisbn, newisbn);
+}
 }  // namespace USER

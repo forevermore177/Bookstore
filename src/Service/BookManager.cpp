@@ -71,9 +71,11 @@ bool BookManager::modify(int mode, const char ss[]) {
     modify_book(target);
   }
   else {
+    char oldisbn[21];
+    BOOKSTORE::char_copy(21, oldisbn, target.isbn());
     if (!target.modify_char(mode, ss)) return false;
     if (mode == 0) {  // isbn has been changed!
-      umptr->select_book(ss);
+      umptr->update(oldisbn, ss);
       add_book(target);
     }
     else {

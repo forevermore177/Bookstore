@@ -82,4 +82,13 @@ bool operator==(const user& a, const user& b) {
 std::string get_idx(const user& u) {
   return BOOKSTORE::ctos(u.UserID);
 }
+
+// when the isbn of the book changes, the login stack should also change.
+void LoginStack::update(const char oldisbn[], const char newisbn[]) {
+  for (auto& x : stack) {
+    if (BOOKSTORE::char_identity_check(x.ISBN, oldisbn)) {
+      BOOKSTORE::char_copy(21, x.ISBN, newisbn);
+    }
+  }
+}
 }  // namespace USER

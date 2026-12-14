@@ -21,5 +21,6 @@ public:
   void select_book(const char[]);
   bool selected();
   BOOK::book select_what();
+  void update(const char[], const char[]);
 };
 }  // namespace USER

@@ -47,5 +47,7 @@ public:
   void pop_back();
   status cur_priviledge();
   bool is_login(const char[]);
+  // when the isbn of the book changes, the login stack should also change.
+  void update(const char[], const char[]);
 };
 }  // namespace USER
