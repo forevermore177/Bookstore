@@ -9,7 +9,7 @@ namespace BOOKSTORE {
 bool is_UID_or_PWD(const std::string& s, ParsedLine& p) {
   if (s.empty()) return false;
   if (s.size() > 30) return false;
-  for (int i = 0; i < s.size(); i++) {
+  for (int i = 0; i < (int)s.size(); i++) {
     if ((s[i] >= '0' && s[i] <= '9') || (s[i] >= 'a' && s[i] <= 'z') ||
         (s[i] >= 'A' && s[i] <= 'Z') || s[i] == '_') {
       continue;
@@ -22,7 +22,7 @@ bool is_UID_or_PWD(const std::string& s, ParsedLine& p) {
 bool is_Uname(const std::string& s, ParsedLine& p) {
   if (s.empty()) return false;
   if (s.size() > 30) return false;
-  for (int i = 0; i < s.size(); i++) {
+  for (int i = 0; i < (int)s.size(); i++) {
     if (s[i] >= 0x20 && s[i] <= 0x7E && s[i] != 0x22) {
       continue;
     }
@@ -34,7 +34,7 @@ bool is_Uname(const std::string& s, ParsedLine& p) {
 bool is_ISBN_tmp(const std::string& s) {
   if (s.empty()) return false;
   if (s.size() > 20) return false;
-  for (int i = 0; i < s.size(); i++) {
+  for (int i = 0; i < (int)s.size(); i++) {
     if (s[i] >= 0x20 && s[i] <= 0x7E && s[i] != 0x22) {
       continue;
     }
@@ -62,7 +62,7 @@ bool is_valid_keyword(const std::string& s, bool mode, ParsedLine& p) {
     if (pos != std::string::npos) {
       return false;
     }
-    for (int i = 0; i < s.size(); i++) {
+    for (int i = 0; i < (int)s.size(); i++) {
       // can't be "
       if (s[i] >= 0x20 && s[i] <= 0x7E && s[i] != 0x22) {
         continue;
@@ -81,7 +81,7 @@ bool is_valid_keyword(const std::string& s, bool mode, ParsedLine& p) {
       if (s[i] == '|') {
         // empty
         if (curs == "") return false;
-        for (int i = 0; i < curs.size(); i++) {
+        for (int i = 0; i < (int)curs.size(); i++) {
           if (curs[i] >= 0x20 && curs[i] <= 0x7E && curs[i] != 0x22) {
             continue;
           }
@@ -107,7 +107,7 @@ bool is_valid_keyword(const std::string& s, bool mode, ParsedLine& p) {
 bool is_book_search(const std::string& s, ParsedLine& p) {
   if (s.empty()) return false;
   if (s.size() > 60) return false;
-  for (int i = 0; i < s.size(); i++) {
+  for (int i = 0; i < (int)s.size(); i++) {
     if (s[i] >= 0x20 && s[i] <= 0x7E && s[i] != 0x22) {
       continue;
     }
@@ -182,7 +182,7 @@ bool is_price_tmp(const std::string& s, ParsedLine& p) {
   if (s.empty()) return false;
   if (s.size() > 13) return false;
   bool flag = false;
-  for (int i = 0; i < s.size(); i++) {
+  for (int i = 0; i < (int)s.size(); i++) {
     if (s[i] >= '0' && s[i] <= '9') {
       continue;
     }
@@ -190,7 +190,7 @@ bool is_price_tmp(const std::string& s, ParsedLine& p) {
       // there can't be multi "."
       if (flag) return false;
       // .99 invalid, 99. invalid
-      if (i == 0 || i == s.size() - 1) return false;
+      if (i == 0 || i == (int)s.size() - 1) return false;
       flag = true;
     }
     else
@@ -311,7 +311,7 @@ ParsedLine Parse(TokenStream& ts) {
   else {
     Rules r = rule.find(ts.first_token)->second;
     if (r.maxcnt != -1) {
-      if (ts.sizeis() < r.mincnt || ts.sizeis() > r.maxcnt) {
+      if ((int)ts.sizeis() < r.mincnt || (int)ts.sizeis() > r.maxcnt) {
         ans.type = NONE;
         ErrorMessage();
         return ans;
@@ -328,7 +328,7 @@ ParsedLine Parse(TokenStream& ts) {
       }
     }
     else {
-      if (ts.sizeis() < r.mincnt) {
+      if ((int)ts.sizeis() < r.mincnt) {
         ans.type = NONE;
         ErrorMessage();
         return ans;

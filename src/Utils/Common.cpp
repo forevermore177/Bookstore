@@ -35,7 +35,7 @@ void char_tos(std::string& s, const char ch[]) {
 
 void s_tochar(int maxlen, char ch[], const std::string& s) {
   int i = 0;
-  for (; i < s.size(); i++) {
+  for (; i < (int)s.size(); i++) {
     ch[i] = s[i];
   }
   for (; i < maxlen; i++) {
@@ -59,13 +59,13 @@ void float_print(const long long& p) {
 void float_to_ll(const std::string& s, long long& num) {
   num = 0;
   int i = 0;
-  for (; i != s.size(); i++) {
+  for (; i != (int)s.size(); i++) {
     if (s[i] == '.') break;
     num = num * 10LL + s[i] - '0';
   }
   i++;
   for (int j = 0; j < 2; j++, i++) {
-    if (i >= s.size()) {
+    if (i >= (int)s.size()) {
       num *= 10;
     }
     else {
