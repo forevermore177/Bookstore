@@ -1,6 +1,7 @@
 #include "../../include/Model/Book.h"
 
 #include <cassert>
+#include <cstring>
 #include <iostream>
 #include <string>
 
@@ -33,9 +34,9 @@ void book::print() {
   ans += '\t';
   BOOKSTORE::char_tos(ans, Keyword);
   ans += '\t';
-  BOOKSTORE::float_print(Price);
-  ans = "\t" + std::to_string(Storage) + "\n";
   std::cout << ans;
+  BOOKSTORE::float_print(Price);
+  std::cout << "\t" + std::to_string(Storage) + "\n";
 }
 
 long long book::buy(int sum) {
@@ -105,5 +106,57 @@ bool book::modify_price(const char newprice[]) {
 }
 bool book::nonentity() {
   return ISBN[0] == '\0';
+}
+bool operator>(const book& a, const book& b) {
+  std::string sa, sb;
+  BOOKSTORE::char_tos(sa, a.ISBN);
+  BOOKSTORE::char_tos(sb, b.ISBN);
+  return sa > sb;
+}
+bool operator==(const book& a, const book& b) {
+  std::string sa, sb;
+  BOOKSTORE::char_tos(sa, a.ISBN);
+  BOOKSTORE::char_tos(sb, b.ISBN);
+  return sa == sb;
+}
+std::string get_idx(const book& b) {
+  return BOOKSTORE::ctos(b.ISBN);
+}
+search::search() {
+  mode = '3';  // invalid
+  BOOKSTORE::char_init(61, index);
+  BOOKSTORE::char_init(21, ISBN);
+}
+search::search(const char& op, const char ss[], const char is[]) : mode(op) {
+  BOOKSTORE::char_copy(61, index, ss);
+  BOOKSTORE::char_copy(21, ISBN, is);
+}
+
+bool operator>(const search& a, const search& b) {
+  if (a.mode != b.mode) {
+    return a.mode > b.mode;
+  }
+  std::string sa, sb;
+  BOOKSTORE::char_tos(sa, a.index);
+  BOOKSTORE::char_tos(sb, b.index);
+  if (sa != sb) return sa > sb;
+  BOOKSTORE::char_tos(sa, a.ISBN);
+  BOOKSTORE::char_tos(sb, b.ISBN);
+  return sa > sb;
+}
+bool operator==(const search& a, const search& b) {
+  if (a.mode != b.mode) {
+    return false;
+  }
+  std::string sa, sb;
+  BOOKSTORE::char_tos(sa, a.index);
+  BOOKSTORE::char_tos(sb, b.index);
+  if (sa != sb) return false;
+  BOOKSTORE::char_tos(sa, a.ISBN);
+  BOOKSTORE::char_tos(sb, b.ISBN);
+  return sa == sb;
+}
+std::string get_idx(const search& b) {
+  return b.mode + BOOKSTORE::ctos(b.index);
 }
 }  // namespace BOOK
