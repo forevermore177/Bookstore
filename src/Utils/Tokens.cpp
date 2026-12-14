@@ -1,12 +1,32 @@
 #include "../../include/Utils/Tokens.h"
 
 #include <cstddef>
-#include <sstream>
 namespace BOOKSTORE {
-TokenStream::TokenStream(const std::string &line) {
-  std::istringstream iss(line);
-  std::string tok;
-  while (iss >> tok) {
+TokenStream::TokenStream(const std::string& line) {
+  std::string tok = "";
+  size_t i = 0, n = line.size();
+  while (i < n) {
+    // error
+    if (line[i] == '\t' || line[i] == '\r') {
+      first_token = NONE;
+      return;
+    }
+    else if (line[i] == ' ') {
+      if (tok != "") {
+        tokens.push_back(tok);
+        tok = "";
+      }
+      else {
+        while (i < n && line[i] == ' ') i++;
+        if (i >= n) break;
+      }
+    }
+    else {
+      tok += line[i];
+      i++;
+    }
+  }
+  if (tok != "") {
     tokens.push_back(tok);
   }
   if (tokens.empty()) {
