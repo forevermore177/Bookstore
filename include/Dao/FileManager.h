@@ -6,6 +6,7 @@
 #include "../Model/Book.h"
 #include "../Model/User.h"
 #include "../Utils/Common.h"
+
 namespace USER {
 // search the information of a certain user with uid
 user find_user(const char uid[]);
@@ -32,6 +33,12 @@ void delete_book(const char ISBN[]);
 // use other args to find the correspond isbn
 // mode=0,1,2;name,author,keyword
 std::vector<std::string> get_ISBN(int mode, const char search[]);
+// add the relationship between other args and isbn
+// use it when add a new book, or modify the information of a book
+void add_search(const book&);
+// delete the relationship between other args and isbn
+// use it when delete a book, or modify the information of a book
+void delete_search(const book&);
 }  // namespace BOOK
 
 namespace LOG {
