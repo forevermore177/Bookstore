@@ -46,6 +46,8 @@ bool UserManager::changepwd_(const char uid[], const char npwd[], bool has_pwd, 
   if (stack_.cur_priviledge() == root) {
     user cur = find_user(uid);
     if (cur.priviledgeis() == nonentity) return false;
+    // maybe still need to check the pwd if offered
+    if (has_pwd && !cur.check_enter(cpwd)) return false;
     modify_user(uid, npwd);
   }
   else {
@@ -60,6 +62,8 @@ bool UserManager::changepwd_(const char uid[], const char npwd[], bool has_pwd, 
 bool UserManager::adduser_(const char uid[], const char pwd[], status p, const char uname[]) {
   if (!has_jur(employee)) return false;
   if (p >= stack_.cur_priviledge()) return false;
+  // I'm not sure whether "visitor" could be allowed. Here, I assume that "visitor" is Invalid.
+  if (p == visitor) return false;
   if (find_user(uid).priviledgeis() != nonentity) return false;
   add_user(uid, pwd, p, uname);
   return true;
