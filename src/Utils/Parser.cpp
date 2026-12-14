@@ -23,7 +23,7 @@ bool is_Uname(const std::string& s, ParsedLine& p) {
   if (s.empty()) return false;
   if (s.size() > 30) return false;
   for (int i = 0; i < (int)s.size(); i++) {
-    if (s[i] >= 0x20 && s[i] <= 0x7E && s[i] != 0x22) {
+    if (s[i] >= 0x20 && s[i] <= 0x7E) {
       continue;
     }
     return false;
@@ -35,7 +35,7 @@ bool is_ISBN_tmp(const std::string& s) {
   if (s.empty()) return false;
   if (s.size() > 20) return false;
   for (int i = 0; i < (int)s.size(); i++) {
-    if (s[i] >= 0x20 && s[i] <= 0x7E && s[i] != 0x22) {
+    if (s[i] >= 0x20 && s[i] <= 0x7E) {
       continue;
     }
     return false;
@@ -191,6 +191,8 @@ bool is_price_tmp(const std::string& s, ParsedLine& p) {
       if (flag) return false;
       // .99 invalid, 99. invalid
       if (i == 0 || i == (int)s.size() - 1) return false;
+      // new demand :1.234 is wrong
+      if (i + 3 < (int)s.size()) return false;
       flag = true;
     }
     else
