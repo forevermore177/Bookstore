@@ -12,11 +12,17 @@ public:
   SuperFile<BOOK::book, 21> books;
   MemoryRiver<long long> finance;
   SuperFile<BOOK::search, 62> searchers;
+  MemoryRiver<LOG::log> finance_report;
+  MemoryRiver<LOG::log> employee_report;
+  MemoryRiver<LOG::log> log_report;
   FileManager()
       : users("idx_user", "data_user"),
         books("idx_book", "data_book"),
         finance("log_finance"),
-        searchers("idx_search", "data_search") {
+        searchers("idx_search", "data_search"),
+        finance_report("report_finance"),
+        employee_report("report_employee"),
+        log_report("report_log") {
     if (finance.write_pos() == 0) {
       int zero = 0;
       finance.write_cnt_(zero);
@@ -173,17 +179,44 @@ void read_finance_log(int count) {
 }
 
 // self-define part
-// to do
-void record_finance(USER::status, const char uid[], std::string) {
+void record_finance(const log& l) {
+  BOOKSTORE::FM.finance_report.write(l);
 }
-void record_employee(USER::status, const char uid[], std::string) {
+void record_employee(const log& l) {
+  BOOKSTORE::FM.employee_report.write(l);
 }
-void record_log(USER::status, const char uid[], std::string) {
+void record_log(const log& l) {
+  BOOKSTORE::FM.log_report.write(l);
 }
+
 void read_finance_diagram() {
+  std::cout << "============Finance Report============\n";
+  std::cout << "Priv\tUserID\tOperation\tFinance\n";
+  log cur;
+  long total = BOOKSTORE::FM.finance_report.write_pos();
+  for (long pos = 0; pos + (long)sizeof(log) <= total; pos += (long)sizeof(log)) {
+    BOOKSTORE::FM.finance_report.read(cur, pos);
+    cur.print();
+  }
 }
 void read_employee() {
+  std::cout << "============Employee Report============\n";
+  std::cout << "Priv\tUserID\tOperation\n";
+  log cur;
+  long total = BOOKSTORE::FM.employee_report.write_pos();
+  for (long pos = 0; pos + (long)sizeof(log) <= total; pos += (long)sizeof(log)) {
+    BOOKSTORE::FM.employee_report.read(cur, pos);
+    cur.print();
+  }
 }
 void read_log() {
+  std::cout << "============Log Report============\n";
+  std::cout << "Priv\tUserID\tOperation\n";
+  log cur;
+  long total = BOOKSTORE::FM.log_report.write_pos();
+  for (long pos = 0; pos + (long)sizeof(log) <= total; pos += (long)sizeof(log)) {
+    BOOKSTORE::FM.log_report.read(cur, pos);
+    cur.print();
+  }
 }
 }  // namespace LOG

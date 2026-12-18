@@ -1,4 +1,6 @@
 #include "../../include/Utils/Common.h"
+
+#include <string>
 namespace BOOKSTORE {
 void ErrorMessage() {
   std::cout << "Invalid\n";
@@ -77,6 +79,21 @@ std::string ctos(const char ch[]) {
   std::string ans;
   char_tos(ans, ch);
   return ans;
+}
+
+std::string ll_to_float(const long long& p) {
+  std::string price = "";
+  price += std::to_string(p / 100) + ".";
+  if (p % 100 == 0) {
+    price += "00";
+  }
+  else if (p % 100 / 10 == 0) {
+    price += "0" + std::to_string(p % 100);
+  }
+  else {
+    price += std::to_string(p % 100);
+  }
+  return price;
 }
 
 std::vector<std::string> keyword_nizer(const std::string& keywords) {

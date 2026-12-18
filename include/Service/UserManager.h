@@ -22,5 +22,6 @@ public:
   bool selected();
   BOOK::book select_what();
   void update(const char[], const char[]);
+  login cur_user();
 };
 }  // namespace USER

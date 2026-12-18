@@ -14,6 +14,7 @@ add_executable(code
     src/Service/LogManager.cpp
     src/Model/Book.cpp
     src/Model/User.cpp
+    src/Model/Log.cpp 
     src/Utils/Common.cpp
     src/Utils/Parser.cpp
     src/Utils/Tokens.cpp

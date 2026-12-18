@@ -13,6 +13,7 @@ void s_tochar(int maxlen, char[], const std::string&);
 void float_print(const long long&);
 
 void float_to_ll(const std::string&, long long&);
+std::string ll_to_float(const long long&);
 
 template <class T, class G>
 int bin_answer(int beg, int end, const T& key, G get) {

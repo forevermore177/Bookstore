@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "../Model/Book.h"
+#include "../Model/Log.h"
 #include "../Model/User.h"
 #include "../Utils/Common.h"
 
@@ -53,9 +54,9 @@ void read_finance_log(int count);
 
 // self-define part
 // to do
-void record_finance(USER::status, const char uid[], std::string);
-void record_employee(USER::status, const char uid[], std::string);
-void record_log(USER::status, const char uid[], std::string);
+void record_finance(const log&);
+void record_employee(const log&);
+void record_log(const log&);
 void read_finance_diagram();
 void read_employee();
 void read_log();
