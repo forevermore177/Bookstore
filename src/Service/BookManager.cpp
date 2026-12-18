@@ -1,8 +1,10 @@
 #include "../../include/Service/BookManager.h"
 
+#include <string>
 #include <vector>
 
 #include "../../include/Dao/FileManager.h"
+#include "../../include/Model/Log.h"
 #include "../../include/Utils/Common.h"
 namespace BOOK {
 BookManager::BookManager() {
@@ -37,6 +39,11 @@ bool BookManager::search(int mode, const char ss[]) {
       }
     }
   }
+  USER::status p = umptr->cur_user().priv;
+  LOG::record_log(LOG::log(p, umptr->cur_user().UserID, "search a book"));
+  if (p == USER::employee) {
+    LOG::record_employee(LOG::log(p, umptr->cur_user().UserID, "search a book"));
+  }
   return true;
 }
 bool BookManager::buy(const char isbn[], int q) {
@@ -47,6 +54,14 @@ bool BookManager::buy(const char isbn[], int q) {
   if (cost == -1) return false;
   modify_book(target);
   LOG::add_finance_log(cost);
+
+  USER::status p = umptr->cur_user().priv;
+  LOG::record_log(LOG::log(p, umptr->cur_user().UserID, "buy:" + BOOKSTORE::ctos(isbn)));
+  if (p == USER::employee) {
+    LOG::record_employee(LOG::log(p, umptr->cur_user().UserID, "buy:" + BOOKSTORE::ctos(isbn)));
+  }
+  LOG::record_finance(
+      LOG::log(p, umptr->cur_user().UserID, "buy book\t+" + BOOKSTORE::ll_to_float(cost)));
   return true;
 }
 bool BookManager::select(const char isbn[]) {
@@ -82,6 +97,12 @@ bool BookManager::modify(int mode, const char ss[]) {
       modify_book(target);
     }
   }
+
+  USER::status p = umptr->cur_user().priv;
+  LOG::record_log(LOG::log(p, umptr->cur_user().UserID, "modify a book"));
+  if (p == USER::employee) {
+    LOG::record_employee(LOG::log(p, umptr->cur_user().UserID, "modify a book"));
+  }
   return true;
 }
 bool BookManager::import(int q, long long cost) {
@@ -92,6 +113,17 @@ bool BookManager::import(int q, long long cost) {
   if (select.import(q) == -1) return false;
   modify_book(select);
   LOG::add_finance_log(-cost);
+
+  USER::status p = umptr->cur_user().priv;
+  LOG::record_log(
+      LOG::log(p, umptr->cur_user().UserID, "import:" + BOOKSTORE::ctos(select.isbn())));
+  if (p == USER::employee) {
+    LOG::record_employee(
+        LOG::log(p, umptr->cur_user().UserID, "import:" + BOOKSTORE::ctos(select.isbn())));
+  }
+  LOG::record_finance(
+      LOG::log(p, umptr->cur_user().UserID, "import book\t-" + BOOKSTORE::ll_to_float(cost)));
+
   return true;
 }
 }  // namespace BOOK
