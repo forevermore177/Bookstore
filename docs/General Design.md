@@ -18,6 +18,7 @@ The system runs a command loop reading stdin until EOF or `quit`/`exit`. It main
 │    ├──Tokens.h
 │    └──Parser.h
 ├──Model/
+│    ├──Log.h
 │    ├──User.h
 │    └──Book.h
 ├──Dao/
@@ -34,10 +35,11 @@ The system runs a command loop reading stdin until EOF or `quit`/`exit`. It main
 ├──Utils/
 │    ├──Common.cpp
 │    ├──Tokens.cpp
-│    └──Parser.cp
+│    └──Parser.cpp
 ├──Model/
 │    ├──User.cpp
-│    └──Book.cpp
+│    ├──Book.cpp
+│    └──Log.cpp
 ├──Dao/
 │    └──FileManager.cpp
 └──Service/
@@ -57,7 +59,7 @@ The program is layered into **Utils**, **Model**, **Dao** and **Service**, with 
   - `void ErrorMessage();`
   - `void char_init(int, char[]); void char_copy(int, char[], const char[]); bool char_identity_check(const char[], const char[]);`
   - `void char_tos(std::string&, const char[]); void s_tochar(int, char[], const std::string&); std::string ctos(const char[]);`
-  - `void float_print(const long long&); void float_to_ll(const std::string&, long long&);` (money is stored as an integer number of cents)
+  - `void float_print(const long long&); void float_to_ll(const std::string&, long long&); std::string ll_to_float(const long long&);` (money is stored as an integer number of cents; `ll_to_float` formats cents back to a string for finance reports)
   - `std::vector<std::string> keyword_nizer(const std::string&);` (splits `a|b|c`)
   - `template<class T, class G> int bin_answer(int, int, const T&, G)`, `bin_search_l`, `bin_search_r` — search an index through a getter callback; `l` returns the last index strictly smaller than the key, `r` the last index not greater than it, both returning `beg - 1` when absent.
 
@@ -93,6 +95,12 @@ The program is layered into **Utils**, **Model**, **Dao** and **Service**, with 
   - `class search` — one inverted-index entry `(mode, index, ISBN)`; `mode` is `'0'`/`'1'`/`'2'` for name/author/keyword and `'3'` is the invalid default; `get_idx` returns `mode + index`, while `operator>` breaks ties by ISBN.
 - **External interface**: `book` — `print()`, `buy(int) -> long long`, `import(int) -> long long`, `modify_char(int, const char[])`, `modify_price(const char[])`, `nonentity()`, getters `isbn/name/author/keyword`, `operator>`, `operator==`, `get_idx`; `search` — constructor `(char, const char[], const char[])`, `isbn()`, `operator>`, `operator==`, `get_idx`.
 
+### Log (`include/Model/Log.h`, `src/Model/Log.cpp`)
+- **Responsibility**: value type for one audit-trail record, stored in all three report files.
+- **Classes / structs**:
+  - `class log` — `who` (a `USER::status`), `UserID[31]`, `what[200]` (free-text description). The default constructor yields a `nonentity` record whose `valid()` is false; finance records embed a tab inside `what` to separate the operation from the amount.
+- **External interface**: `log()`, `log(USER::status, const char[], const std::string&)`, `valid()`, `print()` (prints `who`, `UserID`, `what` separated by tabs).
+
 ## Dao layer
 ### Memory (`include/Dao/Memory.hpp`)
 - **Responsibility**: raw binary file I/O. `MemoryRiver<T>` stores a 4-byte count header followed by records of `sizeof(T)`, with random read/write/update and buffered Insert/Delete.
@@ -100,32 +108,32 @@ The program is layered into **Utils**, **Model**, **Dao** and **Service**, with 
 - **External interface**: `read_cnt_`, `write_cnt_`, `read`, `write`, `update`, `Insert`, `Delete`, `write_pos`.
 
 ### Block (`include/Dao/Block.hpp`)
-- **Responsibility**: a two-level block index built on `MemoryRiver`. A 16 KB `block<T>` holds many records; `SuperFile` keeps one index entry per data block in a separate `MemoryRiver` and resolves a key with `bin_search_l` / `bin_search_r` to cover a whole key range.
+- **Responsibility**: a two-level block index built on `MemoryRiver`. A 16 KB `block<T>` holds many records; `SuperFile` keeps one index entry per data block in a separate `MemoryRiver` and resolves a key with `bin_search_l` / `bin_search_r` to cover a whole key range. This is the version currently in use.
 - **Classes / structs**:
   - `template<size_t maxlen> class idx_loc` — `{ char idx[maxlen]; long location; }`, an index entry.
   - `template<class T> class block` — `{ int volume; T data[...]; char padding[...]; }`, fixed 16 KB, kept sorted by `operator>`.
   - `template<class T, size_t maxlen> class SuperFile` — owns `idx_file` and `data_file`.
-- **External interface**: `SuperFile` — `insert_`, `find_` (returns `std::vector<T>`), `modify_`, `delete_`, `print_all`. `T` must provide `get_idx(T)`, `operator>`, `operator==`, and `print()` for `print_all`.
+- **External interface**: `SuperFile` — `insert_`, `find_` (returns `std::vector<T>`), `modify_`, `delete_`, `print_all`, and `all()` (returns every record as a `std::vector<T>`). `T` must provide `get_idx(T)`, `operator>`, `operator==`, and `print()` for `print_all`.
 
 ### FileManager (`include/Dao/FileManager.h`, `src/Dao/FileManager.cpp`)
-- **Responsibility**: the only module that knows file names. It exposes a flat facade so the Service layer never touches `SuperFile` directly. A private `class FileManager` in the `.cpp` owns four rivers — `idx_user`/`data_user`, `idx_book`/`data_book`, `idx_search`/`data_search`, `log_finance` — through one global instance `BOOKSTORE::FM`.
+- **Responsibility**: the only module that knows file names. It exposes a flat facade so the Service layer never touches `SuperFile` directly. A private `class FileManager` in the `.cpp` owns seven rivers through one global instance `BOOKSTORE::FM`: `idx_user`/`data_user`, `idx_book`/`data_book`, `idx_search`/`data_search`, `log_finance`, plus three `MemoryRiver<LOG::log>` reports (`report_finance`, `report_employee`, `report_log`).
 - **Classes / structs**: internal `class FileManager` (not visible in the header).
 - **External interface** (free functions grouped by namespace):
   - `USER`: `find_user`, `add_user`, `modify_user`, `delete_user`.
   - `BOOK`: `find_book`, `add_book`, `modify_book`, `delete_book`, `print_all_books`, `get_ISBN(int mode, const char[])`, `add_search`, `delete_search`.
-  - `LOG`: `add_finance_log(long long)`, `cnt_finance_log()`, `read_finance_log(int)`; the `record_*` / `read_*` hooks for employee and operation logs are declared but still empty (see `todo.md`).
+  - `LOG`: `add_finance_log(long long)`, `cnt_finance_log()`, `read_finance_log(int)` (the `show finance` summary); `record_finance`, `record_employee`, `record_log` append a `log` to the corresponding report river; `read_finance_diagram`, `read_employee`, `read_log` print those reports by scanning records up to `write_pos()`.
 
 ## Service layer
 ### UserManager (`include/Service/UserManager.h`, `src/Service/UserManager.cpp`)
 - **Responsibility**: account business rules and the login stack; owns a `LoginStack stack_`.
-- **External interface**: `has_jur`, `empty`, `login_`, `logout_`, `register_`, `changepwd_`, `adduser_`, `delete_`, and the selected-book helpers `select_book`, `selected`, `select_what`, `update`.
+- **External interface**: `has_jur`, `empty`, `login_`, `logout_`, `register_`, `changepwd_`, `adduser_`, `delete_`, the selected-book helpers `select_book`, `selected`, `select_what`, `update`, and `cur_user()` (the top login frame, used for the operator ID in logs). Account operations also emit operation/employee log records on success.
 
 ### BookManager (`include/Service/BookManager.h`, `src/Service/BookManager.cpp`)
-- **Responsibility**: book business rules; holds `USER::UserManager* umptr` for privilege checks and for the selected book.
+- **Responsibility**: book business rules; holds `USER::UserManager* umptr` for privilege checks and for the selected book. Successful `search`, `buy`, `modify` and `import` also emit operation / employee logs; `buy` and `import` append a signed amount to the finance log.
 - **External interface**: `search(int mode, const char[] = {})` (`mode` 0 = all, 1 = by ISBN, 2/3/4 = by name/author/keyword), `buy`, `select`, `modify(int mode, const char[])` (`mode` 0..4 = ISBN/name/author/keyword/price), `import(int, long long)`.
 
 ### LogManager (`include/Service/LogManager.h`, `src/Service/LogManager.cpp`)
-- **Responsibility**: finance queries and report commands; also holds `umptr` for the root-only check.
+- **Responsibility**: finance queries and the three root-only self-defined reports; also holds `umptr` for the privilege check. `show_finance` handles `Count` (0 prints a blank line; an over-large `Count` fails); the report commands delegate to the `read_*` facade functions.
 - **External interface**: `show_finance(int)`, `report_log()`, `report_finance()`, `report_employee()`.
 
 ## Dispatcher (`src/main.cpp`)
