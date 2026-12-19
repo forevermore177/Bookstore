@@ -4,9 +4,9 @@
 #include <regex>
 #include <type_traits>
 
-class ErrorMessage {
+class ValidatorError {
 public:
-  ErrorMessage() : message("Invalid\n") {
+  ValidatorError() : message("Invalid\n") {
   }
   void what() const {
     std::cout << message;
@@ -24,7 +24,7 @@ private:
   bool invalid = false;
   void check() {
     if (invalid ^ ne) {
-      throw ErrorMessage();
+      throw ValidatorError();
     }
   }
 

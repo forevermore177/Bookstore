@@ -4,40 +4,35 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+
+#include "../../include/Utils/Validator.hpp"
 namespace BOOKSTORE {
 
 bool is_UID_or_PWD(const std::string& s, ParsedLine& p) {
-  if (s.empty()) return false;
-  if (s.size() > 30) return false;
-  for (int i = 0; i < (int)s.size(); i++) {
-    if ((s[i] >= '0' && s[i] <= '9') || (s[i] >= 'a' && s[i] <= 'z') ||
-        (s[i] >= 'A' && s[i] <= 'Z') || s[i] == '_') {
-      continue;
-    }
+  try {
+    expect(s.size()).ge(1).le(30);
+    expect(s).toBeConsistedOf("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_");
+  } catch (const ValidatorError&) {
     return false;
   }
   p.args.push_back(s);
   return true;
 }
 bool is_Uname(const std::string& s, ParsedLine& p) {
-  if (s.empty()) return false;
-  if (s.size() > 30) return false;
-  for (int i = 0; i < (int)s.size(); i++) {
-    if (s[i] >= 0x20 && s[i] <= 0x7E) {
-      continue;
-    }
+  try {
+    expect(s.size()).ge(1).le(30);
+    expect(s).toMatch("[ -~]+");
+  } catch (const ValidatorError&) {
     return false;
   }
   p.args.push_back(s);
   return true;
 }
 bool is_ISBN_tmp(const std::string& s) {
-  if (s.empty()) return false;
-  if (s.size() > 20) return false;
-  for (int i = 0; i < (int)s.size(); i++) {
-    if (s[i] >= 0x20 && s[i] <= 0x7E) {
-      continue;
-    }
+  try {
+    expect(s.size()).ge(1).le(20);
+    expect(s).toMatch("[ -~]+");
+  } catch (const ValidatorError&) {
     return false;
   }
   return true;
@@ -167,11 +162,14 @@ bool is_book_show_arg(const std::string& s, ParsedLine& p) {
 }
 
 bool is_number(const std::string& s, ParsedLine& p) {
-  if (s.empty()) return false;
-  if (s.size() > 10) return false;
+  try {
+    expect(s.size()).ge(1).le(10);
+    expect(s).toMatch("[0-9]+");
+  } catch (const ValidatorError&) {
+    return false;
+  }
   long long v = 0;
   for (char c : s) {
-    if (c < '0' || c > '9') return false;
     v = v * 10 + (c - '0');
   }
   if (v > 2147483647LL) return false;
@@ -179,24 +177,11 @@ bool is_number(const std::string& s, ParsedLine& p) {
   return true;
 }
 bool is_price_tmp(const std::string& s, ParsedLine& p) {
-  if (s.empty()) return false;
-  if (s.size() > 13) return false;
-  bool flag = false;
-  for (int i = 0; i < (int)s.size(); i++) {
-    if (s[i] >= '0' && s[i] <= '9') {
-      continue;
-    }
-    else if (s[i] == '.') {
-      // there can't be multi "."
-      if (flag) return false;
-      // .99 invalid, 99. invalid
-      if (i == 0 || i == (int)s.size() - 1) return false;
-      // new demand :1.234 is wrong
-      if (i + 3 < (int)s.size()) return false;
-      flag = true;
-    }
-    else
-      return false;
+  try {
+    expect(s.size()).ge(1).le(13);
+    expect(s).toMatch("[0-9]+(\\.[0-9]{1,2})?");
+  } catch (const ValidatorError&) {
+    return false;
   }
   return true;
 }
@@ -272,12 +257,13 @@ bool is_book_modify_arg(const std::string& s, ParsedLine& p) {
 }
 
 bool is_privilege(const std::string& s, ParsedLine& p) {
-  if (s.empty()) return false;
-  if (s == "0" || s == "1" || s == "3" || s == "7") {
-    p.args.push_back(s);
-    return true;
+  try {
+    expect(s).toBeOneOf("0", "1", "3", "7");
+  } catch (const ValidatorError&) {
+    return false;
   }
-  return false;
+  p.args.push_back(s);
+  return true;
 }
 std::unordered_map<TokenType, Rules> rule = {
     {QUIT, {1, 1}},
